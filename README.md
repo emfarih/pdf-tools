@@ -71,17 +71,17 @@ This project is suitable for personal use, internal tools, or as a reference imp
 
 Docker image:
 ```
-emfarih/pdf-tools:0.6.0
+emfarih/pdf-tools:1.0.4
 ```
 
 ### Pull
 ```bash
-docker pull emfarih/pdf-tools:0.6.0
+docker pull emfarih/pdf-tools:1.0.4
 ```
 
 ### Run
 ```bash
-docker run -d --name pdf-tools -p 8080:8080 emfarih/pdf-tools:0.6.0
+docker run -d --name pdf-tools -p 8080:8080 emfarih/pdf-tools:1.0.4
 ```
 
 Open:

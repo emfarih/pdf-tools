@@ -1,5 +1,39 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>PDF Tools</h2>
-<p>Select an operation above.</p>
+
+<section class="workspace" style="width:100%">
+
+  <div class="hero">
+    <h1>PDF Tools</h1>
+    <p class="subtitle">
+      Simple, fast, and secure PDF utilities — all in your browser.
+    </p>
+  </div>
+
+  <div class="tool-grid">
+
+    <a href="/merge-ui" class="tool-card">
+      <h3>Merge PDFs</h3>
+      <p>Combine multiple PDF files into a single document.</p>
+    </a>
+
+    <a href="/split-ui" class="tool-card">
+      <h3>Split PDF</h3>
+      <p>Split a PDF into smaller files by pages or ranges.</p>
+    </a>
+
+    <a href="/delete-ui" class="tool-card">
+      <h3>Delete Pages</h3>
+      <p>Remove unwanted pages from a PDF.</p>
+    </a>
+
+    <a href="/rotate-ui" class="tool-card">
+      <h3>Rotate Pages</h3>
+      <p>Rotate specific pages without re-uploading.</p>
+    </a>
+
+  </div>
+
+</section>
+
 {% endblock %}

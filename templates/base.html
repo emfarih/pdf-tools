@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <title>PDF Tools</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
 </head>
+
 <body data-page="{{ request.path }}">
 
 <header class="topbar">
-  <div class="logo">PDF Tools</div>
+  <a href="/" class="logo">PDF Tools</a>
   <nav>
     <a href="/merge-ui"
       class="{{ 'active' if request.path == '/merge-ui' else '' }}">

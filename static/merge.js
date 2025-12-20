@@ -1,10 +1,9 @@
-import { setupDrop, downloadBlob } from "./common.js"
+import { setupDrop } from "./common.js"
 
 document.addEventListener("DOMContentLoaded", () => {
   const drop = document.getElementById("drop")
   const input = document.getElementById("file")
   const list = document.getElementById("list")
-  const status = document.getElementById("status")
   const mergeBtn = document.getElementById("mergeBtn")
   const summary = document.getElementById("summary")
 
@@ -68,27 +67,63 @@ document.addEventListener("DOMContentLoaded", () => {
     mergeBtn.disabled = files.length < 2
   }
 
-  window.merge = () => {
-    status.textContent = "Merging PDFs…"
+  window.merge = async () => {
     mergeBtn.disabled = true
+
+    const statusText = document.getElementById("statusText")
+    const progressBar = document.getElementById("progressBar")
+    const statusBox = document.getElementById("status")
+
+    statusBox.classList.remove("hidden")
+    statusText.textContent = "Starting merge…"
+    progressBar.style.width = "0%"
 
     const form = new FormData()
     files.forEach(f => form.append("files", f))
 
-    fetch("/merge", { method: "POST", body: form })
-      .then(r => {
-        if (!r.ok) return r.text().then(t => { throw t })
-        return r.blob()
-      })
-      .then(b => {
-        downloadBlob(b, "merged.pdf")
-        status.textContent = "Merge completed ✔"
-      })
-      .catch(err => {
-        status.textContent = "Error: " + err
-      })
-      .finally(() => mergeBtn.disabled = false)
+    let jobId = null   // ✅ declare once
+
+    // 1️⃣ Start job
+    const startRes = await fetch("/merge/start", {
+      method: "POST",
+      body: form,
+    })
+
+    if (!startRes.ok) {
+      const err = await startRes.json()
+      statusText.textContent = err.error || "Failed to start merge"
+      mergeBtn.disabled = false
+      return
+    }
+
+    const data = await startRes.json()
+    jobId = data.job_id   // ✅ assign
+
+    // 2️⃣ Listen for progress
+    const es = new EventSource(`/merge/progress/${jobId}`)
+
+    es.onmessage = e => {
+      const pct = parseInt(e.data, 10)
+      progressBar.style.width = pct + "%"
+      statusText.textContent = `Processing… ${pct}%`
+
+      if (pct >= 100) {
+        es.close()
+        statusText.textContent = "Finalizing…"
+
+        // 3️⃣ Download result
+        window.location.href = `/merge/result/${jobId}`
+        mergeBtn.disabled = false
+      }
+    }
+
+    es.onerror = () => {
+      statusText.textContent = "Merge failed"
+      es.close()
+      mergeBtn.disabled = false
+    }
   }
+
 
   render()
 })

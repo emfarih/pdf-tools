@@ -280,3 +280,98 @@ small {
     padding: 0 12px;
   }
 }
+
+/* ---------- INDEX / DASHBOARD ---------- */
+
+.hero {
+  text-align: center;
+  margin: 40px 0 32px;
+}
+
+.hero h1 {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.hero .subtitle {
+  font-size: 16px;
+  color: #94a3b8;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.tool-card {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 20px;
+  text-decoration: none;
+  color: #e5e7eb;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.tool-card h3 {
+  margin-top: 0;
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.tool-card p {
+  font-size: 14px;
+  opacity: .75;
+}
+
+.tool-card:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+
+/* Mobile polish */
+@media (max-width: 480px) {
+  .hero h1 {
+    font-size: 28px;
+  }
+  .hero .subtitle {
+    font-size: 14px;
+  }
+}
+
+.logo {
+  font-weight: 600;
+  margin-right: 24px;
+  color: #e5e7eb;
+  text-decoration: none;
+}
+
+.logo:hover {
+  color: #38bdf8;
+}
+
+/* ---------- STATUS / PROGRESS ---------- */
+
+.status.hidden {
+  display: none;
+}
+
+.progress {
+  margin-top: 8px;
+  height: 8px;
+  background: #020617;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.progress div {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+  transition: width .2s ease;
+}

@@ -4,18 +4,20 @@ from zipfile import ZipFile
 from io import BytesIO
 import logging
 from pypdf.errors import DependencyError
+from component.merge import merge_bp
+
 
 app = Flask(__name__)
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("pdf-tools")
 
-APP_VERSION = "0.6.0"
+APP_VERSION = "1.0.4"
 
 # ---------- UI ROUTES ----------
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", app_version=APP_VERSION)
 
 @app.route("/merge-ui")
 def merge_ui():
@@ -33,43 +35,7 @@ def delete_ui():
 def rotate_ui():
     return render_template("rotate.html", app_version=APP_VERSION)
 
-# ---------- MERGE ----------
-@app.route("/merge", methods=["POST"])
-def merge():
-    files = request.files.getlist("files")
-    if len(files) < 2:
-        abort(400, "Upload at least 2 PDFs")
-
-    writer = PdfWriter()
-
-    try:
-        for f in files:
-            reader = PdfReader(f)
-
-            # 🔐 Handle encrypted PDFs
-            if reader.is_encrypted:
-                try:
-                    reader.decrypt("")  # try empty password
-                except Exception:
-                    abort(400, "One of the PDFs is password protected")
-
-            for p in reader.pages:
-                writer.add_page(p)
-
-    except DependencyError:
-        abort(500, "Encrypted PDF support missing (cryptography)")
-
-    buf = BytesIO()
-    writer.write(buf)
-    buf.seek(0)
-
-    return send_file(
-        buf,
-        as_attachment=True,
-        download_name="merged.pdf",
-        mimetype="application/pdf",
-    )
-
+app.register_blueprint(merge_bp)
 
 # ---------- SPLIT ----------
 
