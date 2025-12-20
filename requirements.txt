@@ -1,0 +1,3 @@
+Flask
+pypdf
+cryptography>=3.1

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="sidebar">
+  <h3>Actions</h3>
+
+  <button onclick="file.click()">Add PDFs</button>
+  <button class="secondary" onclick="clearAll()">Clear</button>
+
+  <div class="summary" id="summary">0 files</div>
+
+  <button id="mergeBtn" class="primary" disabled onclick="merge()">
+    Merge PDFs
+  </button>
+</section>
+
+<section class="workspace">
+  <div id="drop" class="drop-area">
+    Drop PDFs here or click “Add PDFs”
+  </div>
+
+  <ul id="list" class="file-list"></ul>
+
+  <div id="status" class="status"></div>
+</section>
+
+<input id="file" type="file" multiple accept="application/pdf" hidden>
+<script type="module" src="/static/merge.js"></script>
+{% endblock %}

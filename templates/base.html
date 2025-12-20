@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PDF Tools</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="{{ request.path }}">
+
+<header class="topbar">
+  <div class="logo">PDF Tools</div>
+  <nav>
+    <a href="/merge-ui"
+      class="{{ 'active' if request.path == '/merge-ui' else '' }}">
+      Merge
+    </a>
+
+    <a href="/split-ui"
+      class="{{ 'active' if request.path == '/split-ui' else '' }}">
+      Split
+    </a>
+
+    <a href="/delete-ui"
+      class="{{ 'active' if request.path == '/delete-ui' else '' }}">
+      Delete
+    </a>
+
+    <a href="/rotate-ui"
+      class="{{ 'active' if request.path == '/rotate-ui' else '' }}">
+      Rotate
+    </a>
+  </nav>
+</header>
+
+<main class="layout">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>v{{ app_version }}</span>
+  <span>M-LIMITED</span>
+</footer>
+</body>
+</html>

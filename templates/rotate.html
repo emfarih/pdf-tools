@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="sidebar">
+  <h3>Actions</h3>
+
+  <button onclick="file.click()">Add PDF</button>
+  <button class="secondary" onclick="clearAll()">Clear</button>
+
+  <hr>
+
+  <label>Pages to rotate</label>
+  <input id="pages" placeholder="e.g. 1-3,5">
+
+  <label>Rotation angle</label>
+  <select id="angle">
+    <option value="90">90° clockwise</option>
+    <option value="180">180°</option>
+    <option value="270">270° clockwise</option>
+  </select>
+
+  <div class="hint">
+    Pages are 1-based. Only selected pages will be rotated.
+  </div>
+
+  <button id="rotateBtn" class="primary" disabled onclick="rotatePages()">
+    Rotate Pages
+  </button>
+</section>
+
+<section class="workspace">
+  <div id="drop" class="drop-area">
+    Drag & drop a PDF here<br>
+    <small>or use “Add PDF”</small>
+  </div>
+
+  <ul id="list" class="file-list"></ul>
+
+  <div id="status" class="status"></div>
+</section>
+
+<input id="file" type="file" accept="application/pdf" hidden>
+<script type="module" src="/static/rotate.js"></script>
+{% endblock %}
