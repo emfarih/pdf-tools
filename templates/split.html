@@ -21,8 +21,9 @@
   <div class="hint" id="hint"></div>
 
   <button id="splitBtn" class="primary" disabled onclick="split()">
-    Split PDF
+      Split PDF
   </button>
+
 </section>
 
 <section class="workspace">
@@ -33,9 +34,16 @@
 
   <ul id="list" class="file-list"></ul>
 
-  <div id="status" class="status"></div>
+  <div id="status" class="status hidden">
+    <div id="statusText"></div>
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+  </div>
 </section>
 
 <input id="file" type="file" accept="application/pdf" hidden>
 <script type="module" src="/static/split.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+
 {% endblock %}

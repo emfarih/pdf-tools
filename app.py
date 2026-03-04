@@ -5,13 +5,14 @@ from io import BytesIO
 import logging
 from pypdf.errors import DependencyError
 from component.merge import merge_bp
+from component.split import split_bp
 
 
 app = Flask(__name__)
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("pdf-tools")
 
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.0.6"
 
 # ---------- UI ROUTES ----------
 
@@ -36,51 +37,7 @@ def rotate_ui():
     return render_template("rotate.html", app_version=APP_VERSION)
 
 app.register_blueprint(merge_bp)
-
-# ---------- SPLIT ----------
-
-@app.route("/split", methods=["POST"])
-def split():
-    file = request.files.get("file")
-    mode = request.form.get("mode")
-    value = request.form.get("value")
-
-    reader = PdfReader(file)
-    total = len(reader.pages)
-
-    zip_buf = BytesIO()
-    with ZipFile(zip_buf, "w") as zipf:
-
-        if mode == "every":
-            step = int(value)
-            for i in range(0, total, step):
-                w = PdfWriter()
-                for j in range(i, min(i+step, total)):
-                    w.add_page(reader.pages[j])
-                out = BytesIO()
-                w.write(out)
-                zipf.writestr(f"split_{i+1}-{min(i+step,total)}.pdf", out.getvalue())
-
-        elif mode == "ranges":
-            ranges = value.split(",")
-            for idx, r in enumerate(ranges, 1):
-                w = PdfWriter()
-                if "-" in r:
-                    a,b = map(int, r.split("-"))
-                    for p in range(a-1, b):
-                        w.add_page(reader.pages[p])
-                else:
-                    w.add_page(reader.pages[int(r)-1])
-                out = BytesIO()
-                w.write(out)
-                zipf.writestr(f"split_{idx}.pdf", out.getvalue())
-        else:
-            abort(400)
-
-    zip_buf.seek(0)
-    return send_file(zip_buf, as_attachment=True,
-        download_name="split.zip", mimetype="application/zip")
-
+app.register_blueprint(split_bp)
 
 # ---------- DELETE ----------
 
