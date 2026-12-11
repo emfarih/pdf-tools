@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="sidebar">
+  <h3>Actions</h3>
+
+  <button onclick="file.click()">Add PDF</button>
+  <button class="secondary" onclick="clearAll()">Clear</button>
+
+  <hr>
+
+  <label>Page order</label>
+  <div class="hint">Drag pages to rearrange them</div>
+
+  <button id="rearrangeBtn" class="primary" disabled onclick="rearrangePages()">
+    Rearrange Pages
+  </button>
+</section>
+
+<section class="workspace">
+  <div id="drop" class="drop-area">
+    Drag & drop a PDF here<br>
+    <small>or use “Add PDF”</small>
+  </div>
+
+  <ul id="list" class="file-list"></ul>
+
+  <ul id="pages" class="page-list"></ul>
+
+  <div id="status" class="status"></div>
+</section>
+
+<input id="file" type="file" accept="application/pdf" hidden>
+<input id="order" name="order" hidden>
+<script type="module" src="/static/rearrange.js"></script>
+{% endblock %}

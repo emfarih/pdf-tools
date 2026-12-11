@@ -1,10 +1,13 @@
 # ---------- Base (build deps) ----------
 FROM python:3.12-slim AS base
 
+ARG APP_VERSION=1.0.6
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    APP_VERSION=${APP_VERSION}
 
 WORKDIR /app
 
@@ -30,6 +33,8 @@ RUN chown -R app:app /app
 USER app
 
 EXPOSE 8080
+
+LABEL version=${APP_VERSION}
 
 # Gunicorn (threaded is fine for IO + CPU light PDF operations)
 CMD ["gunicorn", "-b", "0.0.0.0:8080", "app:app", "--workers=2", "--threads=4", "--timeout=60", "--access-logfile=-", "--error-logfile=-"]

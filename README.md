@@ -13,6 +13,7 @@ This project is suitable for personal use, internal tools, or as a reference imp
 - ✂️ **Split PDFs** – Extract selected pages  
 - 🔄 **Rotate Pages** – Rotate pages by 90° increments  
 - 🗑️ **Delete Pages** – Remove unwanted pages  
+- 🔀 **Rearrange Pages** – Reorder the pages of a PDF  
 - 🖥️ **Web UI** – Simple HTML interface (no frontend framework)  
 - 🚀 **Docker-ready** – Prebuilt image available on Docker Hub  
 
@@ -42,6 +43,7 @@ This project is suitable for personal use, internal tools, or as a reference imp
 │   ├── delete.js
 │   ├── merge.js
 │   ├── rotate.js
+│   ├── rearrange.js
 │   ├── split.js
 │   └── style.css
 └── templates/
@@ -63,6 +65,7 @@ This project is suitable for personal use, internal tools, or as a reference imp
 | `/merge` | Merge multiple PDF files |
 | `/split` | Split PDF into pages |
 | `/rotate` | Rotate selected pages |
+| `/rearrange` | Reorder pages of a PDF |
 | `/delete` | Delete selected pages |
 
 ---

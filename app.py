@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, send_file, abort
 from pypdf import PdfReader, PdfWriter
 from zipfile import ZipFile
 from io import BytesIO
+import os
 import logging
 from pypdf.errors import DependencyError
 from component.merge import merge_bp
@@ -12,7 +13,7 @@ app = Flask(__name__)
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("pdf-tools")
 
-APP_VERSION = "1.0.6"
+APP_VERSION = os.environ.get("APP_VERSION", "1.0.6")
 
 # ---------- UI ROUTES ----------
 
@@ -35,6 +36,10 @@ def delete_ui():
 @app.route("/rotate-ui")
 def rotate_ui():
     return render_template("rotate.html", app_version=APP_VERSION)
+
+@app.route("/rearrange-ui")
+def rearrange_ui():
+    return render_template("rearrange.html", app_version=APP_VERSION)
 
 app.register_blueprint(merge_bp)
 app.register_blueprint(split_bp)
@@ -85,6 +90,50 @@ def rotate():
 
     return send_file(buf, as_attachment=True,
         download_name="rotated.pdf", mimetype="application/pdf")
+
+
+@app.route("/rearrange/count", methods=["POST"])
+def rearrange_count():
+    file = request.files.get("file")
+
+    if not file:
+        abort(400, "Missing file")
+
+    reader = PdfReader(file)
+    return {"total": len(reader.pages)}
+
+
+# ---------- REARRANGE ----------
+
+@app.route("/rearrange", methods=["POST"])
+def rearrange():
+    file = request.files.get("file")
+    order = request.form.get("order")
+
+    if not file or not order:
+        abort(400, "Missing file or page order")
+
+    reader = PdfReader(file)
+    total = len(reader.pages)
+
+    try:
+        new_order = [int(x.strip()) for x in order.split(",") if x.strip()]
+    except ValueError:
+        abort(400, "Invalid page order")
+
+    if len(new_order) != total or set(new_order) != set(range(1, total + 1)):
+        abort(400, f"Order must be a permutation of 1-{total}")
+
+    writer = PdfWriter()
+    for old_page in new_order:
+        writer.add_page(reader.pages[old_page - 1])
+
+    buf = BytesIO()
+    writer.write(buf)
+    buf.seek(0)
+
+    return send_file(buf, as_attachment=True,
+        download_name="rearranged.pdf", mimetype="application/pdf")
 
 
 # ---------- HELPERS ----------

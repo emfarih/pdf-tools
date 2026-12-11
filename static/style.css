@@ -104,6 +104,42 @@ body {
   opacity: .7;
 }
 
+/* ---------- PAGE LIST (DRAG & DROP) ---------- */
+.page-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 16px;
+}
+.page-item {
+  background: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: grab;
+}
+.page-item:active {
+  cursor: grabbing;
+}
+.page-item.dragging {
+  opacity: .5;
+  border-color: #38bdf8;
+  background: #0f172a;
+}
+.page-handle {
+  opacity: .5;
+  user-select: none;
+}
+.page-num {
+  font-weight: 600;
+  color: #38bdf8;
+  min-width: 24px;
+  text-align: center;
+}
+
 .status {
   margin-top: 12px;
   font-size: 14px;
