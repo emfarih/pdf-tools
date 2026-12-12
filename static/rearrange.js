@@ -9,13 +9,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const pageCount = document.getElementById("pageCount")
   const rearrangeBtn = document.getElementById("rearrangeBtn")
   const orderInput = document.getElementById("order")
-  const viewListBtn = document.getElementById("viewListBtn")
-  const viewGridBtn = document.getElementById("viewGridBtn")
 
   if (!rearrangeBtn) return
 
   let file = null
-  let view = localStorage.getItem("rearrange-view") || "grid"
 
   setupDrop(drop, input, selected => {
     file = selected[0] || null
@@ -58,24 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     rearrangeBtn.disabled = !file || !orderInput.value.trim()
   }
 
-  // ---------- VIEW TOGGLE ----------
-
-  function applyView() {
-    pages.classList.toggle("grid", view === "grid")
-    viewListBtn.classList.toggle("active", view === "list")
-    viewGridBtn.classList.toggle("active", view === "grid")
-  }
-
-  function setView(v) {
-    view = v
-    localStorage.setItem("rearrange-view", v)
-    applyView()
-  }
-
-  viewListBtn.onclick = () => setView("list")
-  viewGridBtn.onclick = () => setView("grid")
-
-  // ---------- DRAG & DROP (works for list and grid) ----------
+  // ---------- DRAG & DROP ----------
 
   pages.addEventListener("dragover", e => {
     e.preventDefault()
@@ -204,6 +184,5 @@ document.addEventListener("DOMContentLoaded", () => {
       .finally(() => rearrangeBtn.disabled = false)
   }
 
-  applyView()
   render()
 })

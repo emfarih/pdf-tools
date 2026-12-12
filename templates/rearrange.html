@@ -4,15 +4,14 @@
 <section class="sidebar">
   <h3>Actions</h3>
 
-  <button onclick="file.click()">Add PDF</button>
+  <div id="drop" class="drop-area compact">
+    Drag & drop a PDF here<br>
+    <small>click to browse</small>
+  </div>
+
   <button class="secondary" onclick="clearAll()">Clear</button>
 
   <hr>
-
-  <div id="drop" class="drop-area compact">
-    Drag & drop a PDF here<br>
-    <small>or use “Add PDF”</small>
-  </div>
 
   <ul id="list" class="file-list"></ul>
 
@@ -27,14 +26,10 @@
 
 <section class="workspace">
   <div class="workspace-toolbar">
-    <div class="view-toggle">
-      <button id="viewListBtn" type="button">☰ List</button>
-      <button id="viewGridBtn" type="button">▦ Grid</button>
-    </div>
     <span id="pageCount" class="hint"></span>
   </div>
 
-  <ul id="pages" class="page-list"></ul>
+  <ul id="pages" class="page-list grid"></ul>
 
   <div id="status" class="status"></div>
 </section>
