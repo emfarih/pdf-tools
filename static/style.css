@@ -42,6 +42,7 @@ body {
   padding: 20px;
   background: #020617;
   border-right: 1px solid #1e293b;
+  overflow-y: auto;
 }
 .sidebar h3 {
   margin-top: 0;
@@ -108,7 +109,7 @@ body {
 .page-list {
   list-style: none;
   padding: 0;
-  margin-top: 16px;
+  margin: 0;
 }
 .page-item {
   background: #020617;
@@ -138,6 +139,96 @@ body {
   color: #38bdf8;
   min-width: 24px;
   text-align: center;
+}
+
+/* ---------- SIDEBAR DROP (compact) ---------- */
+.drop-area.compact {
+  padding: 20px 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+/* ---------- WORKSPACE TOOLBAR ---------- */
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.workspace-toolbar .hint {
+  margin-top: 0;
+}
+.view-toggle {
+  display: flex;
+  gap: 6px;
+}
+.view-toggle button {
+  padding: 8px 14px;
+  font-size: 13px;
+  background: #020617;
+  border: 1px solid #334155;
+  color: #94a3b8;
+}
+.view-toggle button.active {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #020617;
+}
+
+/* ---------- PAGE THUMBNAILS ---------- */
+.page-item .page-thumb {
+  height: 64px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  user-select: none;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.page-thumb.page-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #38bdf8;
+}
+.page-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- PAGE GRID VIEW ---------- */
+.page-list.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+.page-list.grid .page-item {
+  flex-direction: column;
+  align-items: stretch;
+  margin-bottom: 0;
+  padding: 10px;
+}
+.page-list.grid .page-thumb {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 4 / 5;
+}
+.page-list.grid .page-placeholder {
+  min-width: 0;
+  font-size: 36px;
+}
+.page-list.grid .page-meta {
+  justify-content: space-between;
+  padding-top: 8px;
 }
 
 .status {

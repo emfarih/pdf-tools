@@ -6,23 +6,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const list = document.getElementById("list")
   const pages = document.getElementById("pages")
   const status = document.getElementById("status")
+  const pageCount = document.getElementById("pageCount")
   const rearrangeBtn = document.getElementById("rearrangeBtn")
   const orderInput = document.getElementById("order")
+  const viewListBtn = document.getElementById("viewListBtn")
+  const viewGridBtn = document.getElementById("viewGridBtn")
 
   if (!rearrangeBtn) return
 
   let file = null
+  let view = localStorage.getItem("rearrange-view") || "grid"
 
   setupDrop(drop, input, selected => {
     file = selected[0] || null
-    orderInput.value = ""
+    resetPages()
     render()
-    loadPageCount()
+    loadPages()
   })
+
+  function resetPages() {
+    pages.innerHTML = ""
+    pageCount.textContent = ""
+    orderInput.value = ""
+    status.textContent = ""
+  }
 
   function clearAll() {
     file = null
-    orderInput.value = ""
+    resetPages()
     render()
   }
 
@@ -47,24 +58,79 @@ document.addEventListener("DOMContentLoaded", () => {
     rearrangeBtn.disabled = !file || !orderInput.value.trim()
   }
 
-  async function loadPageCount() {
-    if (!file) return
+  // ---------- VIEW TOGGLE ----------
 
-    const form = new FormData()
-    form.append("file", file)
+  function applyView() {
+    pages.classList.toggle("grid", view === "grid")
+    viewListBtn.classList.toggle("active", view === "list")
+    viewGridBtn.classList.toggle("active", view === "grid")
+  }
+
+  function setView(v) {
+    view = v
+    localStorage.setItem("rearrange-view", v)
+    applyView()
+  }
+
+  viewListBtn.onclick = () => setView("list")
+  viewGridBtn.onclick = () => setView("grid")
+
+  // ---------- DRAG & DROP (works for list and grid) ----------
+
+  pages.addEventListener("dragover", e => {
+    e.preventDefault()
+    const dragging = pages.querySelector(".page-item.dragging")
+    if (!dragging) return
+    const after = getDragAfterElement(pages, e.clientX, e.clientY)
+    if (after) pages.insertBefore(dragging, after)
+    else pages.appendChild(dragging)
+  })
+
+  pages.addEventListener("drop", e => e.preventDefault())
+
+  function getDragAfterElement(container, x, y) {
+    const els = [...container.querySelectorAll(".page-item:not(.dragging)")]
+    return els.find(el => {
+      const b = el.getBoundingClientRect()
+      const midY = b.top + b.height / 2
+      const midX = b.left + b.width / 2
+      if (y < b.top) return true
+      if (Math.abs(y - midY) <= b.height / 2) return x < midX
+      return false
+    }) || null
+  }
+
+  // ---------- LOAD PAGES ----------
+
+  async function loadPages() {
+    if (!file) return
+    status.textContent = "Loading pages…"
 
     try {
-      const r = await fetch("/rearrange/count", { method: "POST", body: form })
+      const form = new FormData()
+      form.append("file", file)
+      const r = await fetch("/rearrange/thumbs", { method: "POST", body: form })
       if (!r.ok) throw await r.text()
-      const { total } = await r.json()
-      buildPages(total)
+      const data = await r.json()
+      buildPages(data.total, data.thumbs || [])
+      status.textContent = ""
     } catch (err) {
-      status.textContent = "Error reading PDF: " + err
-      rearrangeBtn.disabled = true
+      try {
+        const form = new FormData()
+        form.append("file", file)
+        const r = await fetch("/rearrange/count", { method: "POST", body: form })
+        if (!r.ok) throw await r.text()
+        const { total } = await r.json()
+        buildPages(total, [])
+        status.textContent = ""
+      } catch (err2) {
+        status.textContent = "Error reading PDF: " + err2
+        rearrangeBtn.disabled = true
+      }
     }
   }
 
-  function buildPages(total) {
+  function buildPages(total, thumbs) {
     pages.innerHTML = ""
 
     for (let i = 1; i <= total; i++) {
@@ -72,28 +138,30 @@ document.addEventListener("DOMContentLoaded", () => {
       li.className = "page-item"
       li.draggable = true
       li.dataset.page = i
-      li.innerHTML = `
-        <span class="page-handle">⋮⋮</span>
-        <span class="page-num">${i}</span>
-      `
+
+      const thumb = thumbs[i - 1]
+      li.innerHTML = thumb
+        ? `<img class="page-thumb" src="${thumb}" alt="Page ${i}" draggable="false">`
+        : `<div class="page-thumb page-placeholder">${i}</div>`
+      li.insertAdjacentHTML("beforeend", `
+        <div class="page-meta">
+          <span class="page-handle">⋮⋮</span>
+          <span class="page-num">Page ${i}</span>
+        </div>
+      `)
+
       pages.appendChild(li)
     }
 
+    pageCount.textContent = `${total} page${total === 1 ? "" : "s"}`
+
     syncOrder()
-    attachDragDrop()
+    attachItemDrag()
     rearrangeBtn.disabled = false
   }
 
-  function syncOrder() {
-    orderInput.value = Array.from(pages.children)
-      .map(li => li.dataset.page)
-      .join(",")
-  }
-
-  function attachDragDrop() {
-    const items = Array.from(pages.querySelectorAll(".page-item"))
-
-    items.forEach(item => {
+  function attachItemDrag() {
+    pages.querySelectorAll(".page-item").forEach(item => {
       item.addEventListener("dragstart", e => {
         e.dataTransfer.effectAllowed = "move"
         e.dataTransfer.setData("text/plain", item.dataset.page)
@@ -105,28 +173,12 @@ document.addEventListener("DOMContentLoaded", () => {
         syncOrder()
       })
     })
-
-    pages.addEventListener("dragover", e => {
-      e.preventDefault()
-      const dragging = document.querySelector(".page-item.dragging")
-      if (!dragging) return
-      const after = getDragAfterElement(pages, e.clientY)
-      if (after) pages.insertBefore(dragging, after)
-      else pages.appendChild(dragging)
-    })
   }
 
-  function getDragAfterElement(container, y) {
-    const draggableElements = [...container.querySelectorAll(".page-item:not(.dragging)")]
-
-    return draggableElements.reduce((closest, child) => {
-      const box = child.getBoundingClientRect()
-      const offset = y - box.top - box.height / 2
-      if (offset < 0 && offset > closest.offset) {
-        return { offset, element: child }
-      }
-      return closest
-    }, { offset: Number.NEGATIVE_INFINITY }).element
+  function syncOrder() {
+    orderInput.value = Array.from(pages.children)
+      .map(li => li.dataset.page)
+      .join(",")
   }
 
   window.rearrangePages = () => {
@@ -152,5 +204,6 @@ document.addEventListener("DOMContentLoaded", () => {
       .finally(() => rearrangeBtn.disabled = false)
   }
 
+  applyView()
   render()
 })

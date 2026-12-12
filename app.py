@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, send_file, abort
 from pypdf import PdfReader, PdfWriter
 from zipfile import ZipFile
 from io import BytesIO
+import base64
 import os
 import logging
 from pypdf.errors import DependencyError
@@ -101,6 +102,31 @@ def rearrange_count():
 
     reader = PdfReader(file)
     return {"total": len(reader.pages)}
+
+
+@app.route("/rearrange/thumbs", methods=["POST"])
+def rearrange_thumbs():
+    file = request.files.get("file")
+
+    if not file:
+        abort(400, "Missing file")
+
+    try:
+        import fitz
+    except ImportError:
+        abort(500, "PyMuPDF not installed")
+
+    doc = fitz.open(stream=file.read(), filetype="pdf")
+
+    thumbs = []
+    for page in doc:
+        width = page.rect.width or 612
+        zoom = 320 / width
+        pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom))
+        b64 = base64.b64encode(pix.tobytes("jpeg")).decode("ascii")
+        thumbs.append(f"data:image/jpeg;base64,{b64}")
+
+    return {"total": doc.page_count, "thumbs": thumbs}
 
 
 # ---------- REARRANGE ----------
