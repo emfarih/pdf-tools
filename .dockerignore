@@ -1,0 +1,22 @@
+# Version control and local metadata
+.git
+.gitignore
+.env
+
+# Windows/WSL metadata files
+*:Zone.Identifier
+*.Zone.Identifier
+
+# Python build artifacts and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Files not needed inside the image
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.md
+pdf-tools.code-workspace

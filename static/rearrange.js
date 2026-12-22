@@ -87,12 +87,34 @@ document.addEventListener("DOMContentLoaded", () => {
     status.textContent = "Loading pages…"
 
     try {
-      const form = new FormData()
-      form.append("file", file)
-      const r = await fetch("/rearrange/thumbs", { method: "POST", body: form })
-      if (!r.ok) throw await r.text()
-      const data = await r.json()
-      buildPages(data.total, data.thumbs || [])
+      const pdfjsLib = window.pdfjsLib
+      if (!pdfjsLib) throw new Error("PDF renderer unavailable")
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/vendor/pdf.worker.min.js"
+
+      const buf = await file.arrayBuffer()
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise
+
+      const thumbs = []
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i)
+        const base = page.getViewport({ scale: 1 })
+        const viewport = page.getViewport({ scale: 320 / base.width })
+
+        const canvas = document.createElement("canvas")
+        canvas.width = Math.floor(viewport.width)
+        canvas.height = Math.floor(viewport.height)
+
+        await page.render({
+          canvasContext: canvas.getContext("2d"),
+          viewport,
+        }).promise
+
+        thumbs.push(canvas.toDataURL("image/jpeg", 0.7))
+        page.cleanup()
+      }
+
+      buildPages(pdf.numPages, thumbs)
       status.textContent = ""
     } catch (err) {
       try {
